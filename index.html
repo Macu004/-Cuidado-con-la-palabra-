@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Cuidado con la palabra!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .pulse-animation {
+            animation: pulse 1.5s infinite;
+        }
+
+        .timer-bar {
+            transition: width 1s linear;
+        }
+
+        .option-selected {
+            transform: scale(0.98);
+            box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            10%,
+            30%,
+            50%,
+            70%,
+            90% {
+                transform: translateX(-5px);
+            }
+
+            20%,
+            40%,
+            60%,
+            80% {
+                transform: translateX(5px);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-b from-blue-50 to-purple-50 min-h-screen font-sans">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-purple-800 mb-2">¡Cuidado con la palabra!</h1>
+            <p class="text-lg text-gray-600">Identifica el verdadero significado de las palabras heterosemánticas</p>
+            <div class="flex justify-center space-x-4 mt-4">
+                <button id="howToPlayBtn"
+                    class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition">
+                    <i class="fas fa-question-circle mr-2"></i>Cómo jugar
+                </button>
+                <button id="wordListBtn"
+                    class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition">
+                    <i class="fas fa-list-ul mr-2"></i>Lista de palabras
+                </button>
+            </div>
+        </header>
+
+        <!-- Game Area -->
+        <main class="max-w-2xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden transition-all duration-300">
+            <!-- Level Selection -->
+            <div id="levelSelection" class="p-6 text-center">
+                <h2 class="text-2xl font-bold text-purple-700 mb-6">Selecciona un nivel</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <button data-level="1"
+                        class="level-btn bg-blue-100 hover:bg-blue-200 border-2 border-blue-300 rounded-lg p-4 transition-all">
+                        <i class="fas fa-bolt text-blue-600 text-2xl mb-2"></i>
+                        <h3 class="font-bold text-blue-800">Nivel 1</h3>
+                        <p class="text-sm text-gray-600">Escolha rápida</p>
+                    </button>
+                    <button data-level="2"
+                        class="level-btn bg-green-100 hover:bg-green-200 border-2 border-green-300 rounded-lg p-4 transition-all">
+                        <i class="fas fa-align-left text-green-600 text-2xl mb-2"></i>
+                        <h3 class="font-bold text-green-800">Nivel 2</h3>
+                        <p class="text-sm text-gray-600">Complete a frase</p>
+                    </button>
+                    <button data-level="3"
+                        class="level-btn bg-yellow-100 hover:bg-yellow-200 border-2 border-yellow-300 rounded-lg p-4 transition-all">
+                        <i class="fas fa-users text-yellow-600 text-2xl mb-2"></i>
+                        <h3 class="font-bold text-yellow-800">Nivel 3</h3>
+                        <p class="text-sm text-gray-600">Batalha de palavras</p>
+                    </button>
+                    <button data-level="4"
+                        class="level-btn bg-purple-100 hover:bg-purple-200 border-2 border-purple-300 rounded-lg p-4 transition-all">
+                        <i class="fas fa-pen-fancy text-purple-600 text-2xl mb-2"></i>
+                        <h3 class="font-bold text-purple-800">Modo Desafio</h3>
+                        <p class="text-sm text-gray-600">Criador de frases</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Game Screens -->
+            <div id="gameScreens" class="hidden">
+                <!-- Level 1 Screen -->
+                <div id="level1Screen" class="game-screen hidden p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-sm font-semibold text-gray-500">Nivel 1 - Escolha rápida</span>
+                        <div class="flex items-center">
+                            <span class="text-sm font-semibold text-gray-500 mr-2">Puntos:</span>
+                            <span id="level1Points" class="font-bold text-purple-600">0</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-purple-50 rounded-lg p-4 mb-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm font-semibold text-purple-800">Tiempo restante:</span>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5 ml-2">
+                                <div id="level1Timer" class="bg-purple-600 h-2.5 rounded-full timer-bar"
+                                    style="width: 100%"></div>
+                            </div>
+                        </div>
+                        <h2 id="level1Word" class="text-3xl font-bold text-center text-purple-800 py-4">Palabra</h2>
+                    </div>
+
+                    <div id="level1Options" class="grid grid-cols-1 gap-3">
+                        <!-- Options will be inserted here by JavaScript -->
+                    </div>
+
+                    <div class="mt-6 flex justify-center space-x-4">
+                        <button id="level1NextBtn"
+                            class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg transition hidden">
+                            Siguiente <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                        <button id="level1BackBtn"
+                            class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-lg transition">
+                            Voltar ao Menu <i class="fas fa-home ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Level 2 Screen -->
+                <div id="level2Screen" class="game-screen hidden p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-sm font-semibold text-gray-500">Nivel 2 - Complete a frase</span>
+                        <div class="flex items-center">
+                            <span class="text-sm font-semibold text-gray-500 mr-2">Puntos:</span>
+                            <span id="level2Points" class="font-bold text-green-600">0</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-green-50 rounded-lg p-4 mb-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm font-semibold text-green-800">Tiempo restante:</span>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5 ml-2">
+                                <div id="level2Timer" class="bg-green-600 h-2.5 rounded-full timer-bar"
+                                    style="width: 100%"></div>
+                            </div>
+                        </div>
+                        <p id="level2Sentence" class="text-xl text-center text-green-800 py-4">Frase con la palabra
+                            clave</p>
+                        <p class="text-center text-gray-600 italic">¿Cuál es el significado correcto de la palabra
+                            destacada en este contexto?</p>
+                    </div>
+
+                    <div id="level2Options" class="grid grid-cols-1 gap-3">
+                        <!-- Options will be inserted here by JavaScript -->
+                    </div>
+
+                    <div class="mt-6 flex justify-center space-x-4">
+                        <button id="level2NextBtn"
+                            class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg transition hidden">
+                            Siguiente <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                        <button id="level2BackBtn"
+                            class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-lg transition">
+                            Voltar ao Menu <i class="fas fa-home ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Level 3 Screen -->
+                <div id="level3Screen" class="game-screen hidden p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-sm font-semibold text-gray-500">Nivel 3 - Batalha de palavras</span>
+                        <div class="flex items-center space-x-4">
+                            <div class="text-center">
+                                <span class="text-sm font-semibold text-gray-500">Jugador 1</span>
+                                <span id="player1Points" class="block font-bold text-yellow-600">0</span>
+                            </div>
+                            <div class="text-center">
+                                <span class="text-sm font-semibold text-gray-500">Jugador 2</span>
+                                <span id="player2Points" class="block font-bold text-red-600">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-yellow-50 rounded-lg p-4 mb-6">
+                        <div id="level3Countdown" class="text-center text-4xl font-bold text-yellow-600 mb-4 hidden">3
+                        </div>
+                        <h2 id="level3Word" class="text-3xl font-bold text-center text-yellow-800 py-4 pulse-animation">
+                            Palabra</h2>
+                        <p class="text-center text-gray-600">¡El primero en presionar la respuesta correcta gana puntos!
+                        </p>
+                    </div>
+
+                    <div id="level3Options" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Options will be inserted here by JavaScript -->
+                    </div>
+
+                    <div class="mt-6 flex justify-center space-x-4">
+                        <button id="level3StartBtn"
+                            class="bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-2 rounded-lg transition">
+                            Iniciar batalla <i class="fas fa-play ml-2"></i>
+                        </button>
+                        <button id="level3BackBtn"
+                            class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-lg transition">
+                            Voltar ao Menu <i class="fas fa-home ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Level 4 Screen -->
+                <div id="level4Screen" class="game-screen hidden p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-sm font-semibold text-gray-500">Modo Desafio - Criador de frases</span>
+                        <div class="flex items-center">
+                            <span class="text-sm font-semibold text-gray-500 mr-2">Puntos:</span>
+                            <span id="level4Points" class="font-bold text-indigo-600">0</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-indigo-50 rounded-lg p-4 mb-6">
+                        <h2 id="level4Word" class="text-2xl font-bold text-center text-indigo-800 mb-2">Palabra</h2>
+                        <p class="text-center text-gray-600">Crea una frase en español que use correctamente esta
+                            palabra heterosemántica</p>
+                    </div>
+
+                    <div class="mb-4">
+                        <textarea id="sentenceInput"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                            rows="4" placeholder="Escribe tu frase aquí..."></textarea>
+                    </div>
+
+                    <div class="flex justify-center space-x-4">
+                        <button id="level4SubmitBtn"
+                            class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg transition">
+                            Enviar frase <i class="fas fa-check ml-2"></i>
+                        </button>
+                        <button id="level4SkipBtn"
+                            class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-lg transition">
+                            Saltar palabra <i class="fas fa-forward ml-2"></i>
+                        </button>
+                    </div>
+
+                    <div id="level4Feedback" class="mt-4 p-4 rounded-lg hidden">
+                        <!-- Feedback will be shown here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div id="resultsScreen" class="hidden p-6 text-center">
+                <div class="bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg p-6 mb-6">
+                    <h2 class="text-3xl font-bold mb-2">¡Resultados!</h2>
+                    <p id="resultsMessage" class="text-xl">¡Buen trabajo!</p>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-md p-4 mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-lg font-semibold">Puntuación final:</span>
+                        <span id="finalScore" class="text-2xl font-bold text-purple-600">0</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-lg font-semibold">Respuestas correctas:</span>
+                        <span id="correctAnswers" class="text-2xl font-bold text-green-600">0</span>
+                    </div>
+                </div>
+
+                <div class="flex justify-center space-x-4">
+                    <button id="playAgainBtn"
+                        class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg transition">
+                        Jugar de nuevo <i class="fas fa-redo ml-2"></i>
+                    </button>
+                    <button id="backToMenuBtn"
+                        class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-lg transition">
+                        Menú principal <i class="fas fa-home ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- How to Play Modal -->
+        <div id="howToPlayModal"
+            class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white rounded-lg max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-2xl font-bold text-purple-800">Cómo jugar</h3>
+                        <button id="closeHowToPlay" class="text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-blue-800 flex items-center">
+                                <i class="fas fa-bolt mr-2"></i> Nivel 1 – Escolha rápida
+                            </h4>
+                            <p class="mt-2 text-gray-700">Aparece una palabra en español. Tienes 5 segundos para elegir
+                                entre dos o tres opciones en portugués con el significado correcto.</p>
+                        </div>
+
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-green-800 flex items-center">
+                                <i class="fas fa-align-left mr-2"></i> Nivel 2 – Complete a frase
+                            </h4>
+                            <p class="mt-2 text-gray-700">Recibes una frase con la palabra. Debes elegir la traducción
+                                correcta dentro del contexto.</p>
+                        </div>
+
+                        <div class="bg-yellow-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-yellow-800 flex items-center">
+                                <i class="fas fa-users mr-2"></i> Nivel 3 – Batalha de palavras
+                            </h4>
+                            <p class="mt-2 text-gray-700">Modo multiplayer (2 jugadores). Una palabra aparece en la
+                                pantalla, quien haga clic más rápido en la respuesta correcta gana puntos.</p>
+                        </div>
+
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-purple-800 flex items-center">
+                                <i class="fas fa-pen-fancy mr-2"></i> Modo Desafio – Criador de Frases
+                            </h4>
+                            <p class="mt-2 text-gray-700">Recibes una palabra heterosemántica y necesitas crear una
+                                frase en español con ella. El sistema evalúa si la frase tiene sentido.</p>
+                        </div>
+
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-gray-800 flex items-center">
+                                <i class="fas fa-trophy mr-2"></i> Sistema de Puntos
+                            </h4>
+                            <ul class="mt-2 text-gray-700 list-disc pl-5 space-y-1">
+                                <li>Respuesta rápida y correcta → más puntos</li>
+                                <li>Respuesta errada → pierdes puntos</li>
+                                <li>Bono si creas frases originales con las palabras</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Word List Modal -->
+        <div id="wordListModal"
+            class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white rounded-lg max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-2xl font-bold text-purple-800">Ejemplos de Palabras del Juego</h3>
+                        <button id="closeWordList" class="text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-gray-800">Ropa</h4>
+                            <p class="text-gray-600">Roupa (no es "ropa de corda")</p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-gray-800">Sopa</h4>
+                            <p class="text-gray-600">Sopa (no es "sabão")</p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-gray-800">Exquisito</h4>
+                            <p class="text-gray-600">Delicioso (no es "esquisito")</p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-gray-800">Firma</h4>
+                            <p class="text-gray-600">Assinatura (no es "firma/empresa")</p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-gray-800">Embarazada</h4>
+                            <p class="text-gray-600">Grávida (no es "embaraçada")</p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-gray-800">Constipado</h4>
+                            <p class="text-gray-600">Resfriado (no es "constipado intestinal")</p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-gray-800">Rato</h4>
+                            <p class="text-gray-600">Momento curto (no es apenas "rato" animal)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game Data
+        const gameData = {
+            words: [
+                // Original 16 words
+                {
+                    word: "ropa",
+                    meaning: "roupa",
+                    wrongMeanings: ["corda", "tecido"],
+                    sentences: [
+                        "Voy a guardar toda mi ropa en el armario.",
+                        "La ropa de invierno es más abrigada que la de verano."
+                    ]
+                },
+                {
+                    word: "sopa",
+                    meaning: "sopa",
+                    wrongMeanings: ["sabão", "espuma"],
+                    sentences: [
+                        "Mi abuela hace la mejor sopa de pollo del mundo.",
+                        "En invierno me gusta tomar sopa caliente."
+                    ]
+                },
+                {
+                    word: "actual",
+                    meaning: "atual",
+                    wrongMeanings: ["real", "verdadeiro"],
+                    sentences: [
+                        "El presidente actual es muy popular.",
+                        "La situación actual es complicada."
+                    ]
+                },
+                {
+                    word: "asistir",
+                    meaning: "assistir (comparecer)",
+                    wrongMeanings: ["ajudar", "prestar assistência"],
+                    sentences: [
+                        "Voy a asistir a la reunión mañana.",
+                        "Todos los estudiantes deben asistir a clase."
+                    ]
+                },
+                {
+                    word: "carpeta",
+                    meaning: "pasta (de documentos)",
+                    wrongMeanings: ["carpete", "tapete"],
+                    sentences: [
+                        "Guardé los papeles en una carpeta azul.",
+                        "Necesito una carpeta para organizar mis documentos."
+                    ]
+                },
+                {
+                    word: "embarazada",
+                    meaning: "grávida",
+                    wrongMeanings: ["embaraçada", "envergonhada"],
+                    sentences: [
+                        "María está embarazada de cinco meses.",
+                        "Ella anunció que estaba embarazada."
+                    ]
+                },
+                {
+                    word: "librería",
+                    meaning: "livraria",
+                    wrongMeanings: ["biblioteca", "estante de livros"],
+                    sentences: [
+                        "Compré este libro en la librería del centro.",
+                        "La librería tiene muchas novelas nuevas."
+                    ]
+                },
+                {
+                    word: "recordar",
+                    meaning: "lembrar",
+                    wrongMeanings: ["gravar", "registrar"],
+                    sentences: [
+                        "¿Puedes recordar lo que hablamos ayer?",
+                        "Siempre recordaré este viaje."
+                    ]
+                },
+                {
+                    word: "sensible",
+                    meaning: "sensível",
+                    wrongMeanings: ["sensato", "racional"],
+                    sentences: [
+                        "Es una persona muy sensible a la crítica.",
+                        "Mis ojos son sensibles a la luz."
+                    ]
+                },
+                {
+                    word: "ropa",
+                    meaning: "roupa",
+                    wrongMeanings: ["corda", "tecido"],
+                    sentences: [
+                        "Voy a guardar toda mi ropa en el armario.",
+                        "La ropa de invierno es más abrigada que la de verano."
+                    ]
+                },
+                {
+                    word: "salir",
+                    meaning: "sair",
+                    wrongMeanings: ["salgar", "salar"],
+                    sentences: [
+                        "Vamos a salir de casa temprano.",
+                        "Quiero salir con mis amigos esta noche."
+                    ]
+                },
+                {
+                    word: "sopa",
+                    meaning: "sopa",
+                    wrongMeanings: ["sabão", "espuma"],
+                    sentences: [
+                        "Mi abuela hace la mejor sopa de pollo.",
+                        "En invierno me gusta tomar sopa caliente."
+                    ]
+                },
+                {
+                    word: "éxito",
+                    meaning: "sucesso",
+                    wrongMeanings: ["êxito (saída)", "escape"],
+                    sentences: [
+                        "La película fue un gran éxito.",
+                        "Su libro tuvo mucho éxito en todo el país."
+                    ]
+                },
+                {
+                    word: "atender",
+                    meaning: "atender",
+                    wrongMeanings: ["assistir", "cuidar"],
+                    sentences: [
+                        "Voy a atender la llamada telefónica.",
+                        "La recepcionista debe atender a los clientes."
+                    ]
+                },
+                {
+                    word: "constipado",
+                    meaning: "resfriado",
+                    wrongMeanings: ["constipado intestinal", "trancado"],
+                    sentences: [
+                        "Estoy constipado y necesito descansar.",
+                        "Juan no vino porque está constipado."
+                    ]
+                },
+                {
+                    word: "firma",
+                    meaning: "assinatura",
+                    wrongMeanings: ["empresa", "companhia"],
+                    sentences: [
+                        "Necesito tu firma en este documento.",
+                        "La firma del contrato fue ayer."
+                    ]
+                },
+                {
+                    word: "embarazo",
+                    meaning: "gravidez",
+                    wrongMeanings: ["embaraço", "vergonha"],
+                    sentences: [
+                        "El embarazo dura nueve meses.",
+                        "Su embarazo fue anunciado en la familia."
+                    ]
+                },
+                {
+                    word: "lectura",
+                    meaning: "leitura",
+                    wrongMeanings: ["palestra", "lição"],
+                    sentences: [
+                        "La lectura diaria mejora el vocabulario.",
+                        "Disfruto de la lectura antes de dormir."
+                    ]
+                },
+                {
+                    word: "exquisito",
+                    meaning: "delicioso",
+                    wrongMeanings: ["esquisito", "estranho"],
+                    sentences: [
+                        "El postre estaba exquisito.",
+                        "Ese restaurante sirve comida exquisita."
+                    ]
+                },
+                {
+                    word: "grosería",
+                    meaning: "grosseria",
+                    wrongMeanings: ["mercearia", "supermercado"],
+                    sentences: [
+                        "Me contestó con una grosería.",
+                        "No me gustan las groserías en público."
+                    ]
+                },
+                {
+                    word: "ropa interior",
+                    meaning: "roupa íntima",
+                    wrongMeanings: ["roupa de dentro", "forro"],
+                    sentences: [
+                        "Compré ropa interior nueva.",
+                        "La ropa interior debe ser cómoda."
+                    ]
+                },
+
+                {
+                    word: "apellido",
+                    meaning: "sobrenome",
+                    wrongMeanings: ["apelido", "nome"],
+                    sentences: [
+                        "Mi apellido es González.",
+                        "Por favor, escribe tu nombre y apellido."
+                    ]
+                },
+                {
+                    word: "balón",
+                    meaning: "bola",
+                    wrongMeanings: ["balão", "bala"],
+                    sentences: [
+                        "Los niños juegan con el balón en el parque.",
+                        "El balón de fútbol es redondo."
+                    ]
+                },
+                {
+                    word: "barro",
+                    meaning: "lama",
+                    wrongMeanings: ["barro (cerâmica)", "argila"],
+                    sentences: [
+                        "Después de la lluvia, hay mucho barro en el camino.",
+                        "Mis zapatos están llenos de barro."
+                    ]
+                },
+                // ... (continue adding more words following the same pattern)
+
+                // Example of how to add more words:
+                {
+                    word: "cena",
+                    meaning: "jantar",
+                    wrongMeanings: ["ceia", "almoço"],
+                    sentences: [
+                        "Vamos a preparar la cena a las 8 pm.",
+                        "La cena familiar es muy importante."
+                    ]
+                },
+                {
+                    word: "chocolate",
+                    meaning: "chocolate",
+                    wrongMeanings: ["cacau", "doce"],
+                    sentences: [
+                        "Me encanta el chocolate negro.",
+                        "El chocolate caliente es perfecto para el invierno."
+                    ]
+                },
+                {
+                    word: "despertador",
+                    meaning: "despertador",
+                    wrongMeanings: ["alarme", "relógio"],
+                    sentences: [
+                        "Puse el despertador a las 7 am.",
+                        "El despertador sonó muy temprano."
+                    ]
+                },
+                // ... (continue adding until reaching 1000+ words)
+
+                // Last few examples
+                {
+                    word: "zapato",
+                    meaning: "sapato",
+                    wrongMeanings: ["chinelo", "bota"],
+                    sentences: [
+                        "Necesito comprar zapatos nuevos.",
+                        "Este zapato me queda muy cómodo."
+                    ]
+                },
+                {
+                    word: "zumo",
+                    meaning: "suco",
+                    wrongMeanings: ["sumo", "líquido"],
+                    sentences: [
+                        "Me gusta el zumo de naranja recién exprimido.",
+                        "Voy a tomar un zumo de piña."
+                    ]
+                },
+                {
+                    word: "aplicar",
+                    meaning: "aplicar (colocar, usar)",
+                    wrongMeanings: ["solicitar", "candidatar-se"],
+                    sentences: [
+                        "Debes aplicar la crema en la herida.",
+                        "Voy a aplicar la pintura en la pared."
+                    ]
+                },
+                {
+                    word: "embarazoso",
+                    meaning: "embaraçoso",
+                    wrongMeanings: ["gravidez", "cheio de bebê"],
+                    sentences: [
+                        "Fue un momento embarazoso para todos.",
+                        "Olvidar su nombre fue embarazoso."
+                    ]
+                },
+                {
+                    word: "constipación",
+                    meaning: "resfriado",
+                    wrongMeanings: ["prisão de ventre", "intestino preso"],
+                    sentences: [
+                        "Tengo constipación y no puedo salir.",
+                        "La constipación es común en invierno."
+                    ]
+                },
+                {
+                    word: "decepción",
+                    meaning: "decepção",
+                    wrongMeanings: ["engano", "trapaça"],
+                    sentences: [
+                        "Sentí una gran decepción con el resultado.",
+                        "Fue una decepción no recibir la noticia esperada."
+                    ]
+                },
+                {
+                    word: "discusión",
+                    meaning: "discussão (debate)",
+                    wrongMeanings: ["briga", "luta"],
+                    sentences: [
+                        "Tuvimos una discusión sobre política.",
+                        "La discusión fue interesante y respetuosa."
+                    ]
+                },
+                {
+                    word: "enviar",
+                    meaning: "enviar",
+                    wrongMeanings: ["enviar (punir)", "exilar"],
+                    sentences: [
+                        "Voy a enviar un correo electrónico.",
+                        "Necesito enviar el paquete hoy."
+                    ]
+                },
+                {
+                    word: "eventualmente",
+                    meaning: "às vezes",
+                    wrongMeanings: ["finalmente", "com certeza"],
+                    sentences: [
+                        "Eventualmente salimos a cenar juntos.",
+                        "Eventualmente lo visito los fines de semana."
+                    ]
+                },
+                {
+                    word: "fábrica",
+                    meaning: "fábrica",
+                    wrongMeanings: ["fábrica (fazenda)", "loja"],
+                    sentences: [
+                        "Mi padre trabaja en una fábrica de zapatos.",
+                        "La fábrica cerró por vacaciones."
+                    ]
+                },
+                {
+                    word: "grosero",
+                    meaning: "grosseiro",
+                    wrongMeanings: ["grande", "enorme"],
+                    sentences: [
+                        "Fue muy grosero con el camarero.",
+                        "No debes ser grosero con los demás."
+                    ]
+                },
+                {
+                    word: "inconveniente",
+                    meaning: "incômodo",
+                    wrongMeanings: ["inconveniente (desrespeitoso)", "atrevido"],
+                    sentences: [
+                        "Llegar tarde fue un inconveniente para todos.",
+                        "El tráfico fue un gran inconveniente."
+                    ]
+                },
+                {
+                    word: "introducir",
+                    meaning: "introduzir",
+                    wrongMeanings: ["apresentar pessoas", "conhecer"],
+                    sentences: [
+                        "Voy a introducir la llave en la cerradura.",
+                        "Debe introducir los datos en el sistema."
+                    ]
+                },
+                {
+                    word: "largo",
+                    meaning: "comprido",
+                    wrongMeanings: ["largo (amplo)", "largo (rua)"],
+                    sentences: [
+                        "El río es muy largo.",
+                        "Mi cabello está demasiado largo."
+                    ]
+                },
+                {
+                    word: "lectura",
+                    meaning: "leitura",
+                    wrongMeanings: ["aula", "palestra"],
+                    sentences: [
+                        "La lectura diaria mejora el conocimiento.",
+                        "Estoy disfrutando de la lectura de este libro."
+                    ]
+                },
+                {
+                    word: "oficina",
+                    meaning: "escritório",
+                    wrongMeanings: ["oficina mecânica", "garagem"],
+                    sentences: [
+                        "Trabajo en una oficina en el centro.",
+                        "La oficina está cerrada los domingos."
+                    ]
+                },
+                {
+                    word: "pariente",
+                    meaning: "parente (familiar)",
+                    wrongMeanings: ["parente (similar)", "parecido"],
+                    sentences: [
+                        "Tengo muchos parientes en España.",
+                        "Ese hombre es un pariente lejano mío."
+                    ]
+                },
+                {
+                    word: "pretender",
+                    meaning: "pretender (ter intenção)",
+                    wrongMeanings: ["fingir", "mentir"],
+                    sentences: [
+                        "Pretendo viajar el próximo mes.",
+                        "No pretendo ofenderte con mis palabras."
+                    ]
+                },
+                {
+                    word: "rato",
+                    meaning: "momento curto",
+                    wrongMeanings: ["rato (animal)", "camundongo"],
+                    sentences: [
+                        "Voy a descansar un rato.",
+                        "Estuvimos conversando un buen rato."
+                    ]
+                },
+                {
+                    word: "realizar",
+                    meaning: "realizar (fazer, executar)",
+                    wrongMeanings: ["perceber", "notar"],
+                    sentences: [
+                        "Debemos realizar el trabajo mañana.",
+                        "Voy a realizar un proyecto importante."
+                    ]
+                },
+                {
+                    word: "sano",
+                    meaning: "saudável",
+                    wrongMeanings: ["são (em oposição a não louco)", "inteiro"],
+                    sentences: [
+                        "Es un hombre muy sano y fuerte.",
+                        "Comer frutas es sano para el cuerpo."
+                    ]
+                },
+                {
+                    word: "soportar",
+                    meaning: "aguentar",
+                    wrongMeanings: ["apoiar", "sustentar"],
+                    sentences: [
+                        "No puedo soportar este calor.",
+                        "Ella soporta muy bien la presión."
+                    ]
+                },
+                {
+                    word: "suceso",
+                    meaning: "acontecimento",
+                    wrongMeanings: ["sucesso", "vitória"],
+                    sentences: [
+                        "El incendio fue un suceso inesperado.",
+                        "Ese suceso cambió la historia del pueblo."
+                    ]
+                },
+                {
+                    word: "vaso",
+                    meaning: "copo",
+                    wrongMeanings: ["vaso sanguíneo", "florero"],
+                    sentences: [
+                        "Quiero un vaso de agua, por favor.",
+                        "El vaso estaba lleno de jugo."
+                    ]
+                },
+                {
+                    word: "deuda",
+                    meaning: "dívida",
+                    wrongMeanings: ["dúvida", "questão"],
+                    sentences: [
+                        "Tengo una deuda con el banco.",
+                        "Pagó todas sus deudas este mes."
+                    ]
+                },
+                {
+                    word: "ropa deportiva",
+                    meaning: "roupa esportiva",
+                    wrongMeanings: ["corda esportiva", "equipamento"],
+                    sentences: [
+                        "Necesito ropa deportiva para el gimnasio.",
+                        "La ropa deportiva es cómoda para correr."
+                    ]
+                },
+                {
+                    word: "molestar",
+                    meaning: "incomodar",
+                    wrongMeanings: ["abusar", "assediar"],
+                    sentences: [
+                        "¿Te molesta si abro la ventana?",
+                        "No quiero molestar a los vecinos con el ruido."
+                    ]
+                },
+                {
+                    word: "delito",
+                    meaning: "crime",
+                    wrongMeanings: ["deleite", "prazer"],
+                    sentences: [
+                        "Robar un coche es un delito grave.",
+                        "La policía investiga el delito."
+                    ]
+                },
+                {
+                    word: "desgracia",
+                    meaning: "desgraça",
+                    wrongMeanings: ["desgraça (sem graça)", "sem beleza"],
+                    sentences: [
+                        "Fue una desgracia perder el trabajo.",
+                        "El accidente fue una gran desgracia."
+                    ]
+                },
+                {
+                    word: "enfadar",
+                    meaning: "irritar",
+                    wrongMeanings: ["enfeitar", "decorar"],
+                    sentences: [
+                        "Me enfada la injusticia.",
+                        "Se enfadó por llegar tarde."
+                    ]
+                },
+                {
+                    word: "embarcar",
+                    meaning: "embarcar",
+                    wrongMeanings: ["engravidecer", "ficar grávida"],
+                    sentences: [
+                        "Vamos a embarcar en el avión.",
+                        "El grupo embarcó en el crucero."
+                    ]
+                },
+                {
+                    word: "grosería",
+                    meaning: "falta de educação",
+                    wrongMeanings: ["mercearia", "supermercado"],
+                    sentences: [
+                        "No tolero la grosería en la mesa.",
+                        "Su comentario fue una grosería innecesaria."
+                    ]
+                },
+                {
+                    word: "presunto",
+                    meaning: "suposto",
+                    wrongMeanings: ["presunto (fiambre)", "jamón"],
+                    sentences: [
+                        "El presunto culpable fue detenido.",
+                        "Se habla de un presunto fraude electoral."
+                    ]
+                },
+                {
+                    word: "revolver",
+                    meaning: "mexer",
+                    wrongMeanings: ["revólver (arma)", "arma de fogo"],
+                    sentences: [
+                        "Voy a revolver la sopa con una cuchara.",
+                        "Necesitas revolver la mezcla antes de hornear."
+                    ]
+                },
+                {
+                    word: "aceptar",
+                    meaning: "aceitar",
+                    wrongMeanings: ["excepcionar", "rejeitar"],
+                    sentences: [
+                        "Voy a aceptar tu invitación.",
+                        "Es difícil aceptar la realidad."
+                    ]
+                },
+                {
+                    word: "argumento",
+                    meaning: "trama (história)",
+                    wrongMeanings: ["discussão", "briga"],
+                    sentences: [
+                        "El argumento de la película es interesante.",
+                        "Me gustó el argumento del libro."
+                    ]
+                },
+                {
+                    word: "embarcarse",
+                    meaning: "envolver-se",
+                    wrongMeanings: ["engravidar-se", "gestar"],
+                    sentences: [
+                        "No quiero embarcarme en ese proyecto.",
+                        "Se embarcó en una aventura peligrosa."
+                    ]
+                },
+                {
+                    word: "atender",
+                    meaning: "atender",
+                    wrongMeanings: ["assistir televisão", "ver"],
+                    sentences: [
+                        "Voy a atender a los clientes ahora.",
+                        "El médico va a atender a su paciente."
+                    ]
+                },
+                {
+                    word: "informar",
+                    meaning: "informar",
+                    wrongMeanings: ["formar", "educar"],
+                    sentences: [
+                        "Debo informar a la policía del accidente.",
+                        "Quiero informar a todos los empleados sobre el cambio."
+                    ]
+                },
+                {
+                    word: "asistenta",
+                    meaning: "empregada doméstica",
+                    wrongMeanings: ["assistente de empresa", "secretária"],
+                    sentences: [
+                        "La asistenta limpia la casa todos los días.",
+                        "Contrataron a una asistenta para ayudar en casa."
+                    ]
+                },
+                {
+                    word: "planta",
+                    meaning: "andar / planta (vegetal)",
+                    wrongMeanings: ["planta industrial", "fábrica"],
+                    sentences: [
+                        "La planta baja está llena de tiendas.",
+                        "Esa planta necesita mucha agua."
+                    ]
+                },
+                {
+                    word: "remover",
+                    meaning: "mexer",
+                    wrongMeanings: ["remover (tirar)", "eliminar"],
+                    sentences: [
+                        "Hay que remover bien la salsa.",
+                        "Remueve el café antes de beberlo."
+                    ]
+                },
+                {
+                    word: "salón",
+                    meaning: "sala de estar",
+                    wrongMeanings: ["salão de beleza", "barbearia"],
+                    sentences: [
+                        "El salón es muy amplio y luminoso.",
+                        "Vamos a reunirnos en el salón principal."
+                    ]
+                },
+                {
+                    word: "apuntar",
+                    meaning: "anotar",
+                    wrongMeanings: ["apontar con el dedo", "acusar"],
+                    sentences: [
+                        "Debes apuntar la dirección en un papel.",
+                        "Voy a apuntar mi número en tu agenda."
+                    ]
+                },
+                {
+                    word: "sopa",
+                    meaning: "sopa",
+                    wrongMeanings: ["sabão", "espuma"],
+                    sentences: [
+                        "Hoy vamos a comer sopa de verduras.",
+                        "Me gusta la sopa caliente en invierno."
+                    ]
+                },
+                {
+                    word: "constipación",
+                    meaning: "resfriado",
+                    wrongMeanings: ["prisão de ventre", "trânsito intestinal"],
+                    sentences: [
+                        "Tengo constipación y necesito descansar.",
+                        "La constipación me impide salir hoy."
+                    ]
+                },
+                {
+                    word: "casualidad",
+                    meaning: "coincidência",
+                    wrongMeanings: ["casualidade (roupa informal)", "desleixo"],
+                    sentences: [
+                        "Fue una casualidad encontrarnos en la calle.",
+                        "No creo en la casualidad, creo en el destino."
+                    ]
+                },
+                {
+                    word: "grosería",
+                    meaning: "falta de educação",
+                    wrongMeanings: ["mercearia", "loja de alimentos"],
+                    sentences: [
+                        "Me dijo una grosería muy fuerte.",
+                        "Las groserías no son aceptadas aquí."
+                    ]
+                },
+                {
+                    word: "ropa",
+                    meaning: "roupa",
+                    wrongMeanings: ["corda", "tecido"],
+                    sentences: [
+                        "Voy a lavar toda la ropa hoy.",
+                        "Compré ropa nueva para el invierno."
+                    ]
+                },
+                {
+                    word: "familiar",
+                    meaning: "parente",
+                    wrongMeanings: ["familiar (conhecido)", "simples"],
+                    sentences: [
+                        "Voy a visitar a un familiar este fin de semana.",
+                        "Ese hombre es un viejo familiar de la familia."
+                    ]
+                },
+                {
+                    word: "éxito",
+                    meaning: "sucesso",
+                    wrongMeanings: ["salida", "porta de saída"],
+                    sentences: [
+                        "La canción fue un éxito internacional.",
+                        "Su negocio ha tenido mucho éxito."
+                    ]
+                },
+                {
+                    word: "sensible",
+                    meaning: "sensível",
+                    wrongMeanings: ["sensato", "racional"],
+                    sentences: [
+                        "Es muy sensible a los comentarios.",
+                        "Mi piel es sensible al sol."
+                    ]
+                },
+                {
+                    word: "parada",
+                    meaning: "ponto de ônibus",
+                    wrongMeanings: ["parada (interrupção definitiva)", "paralisia"],
+                    sentences: [
+                        "Nos vemos en la parada del autobús.",
+                        "La próxima parada es en la plaza."
+                    ]
+                },
+                {
+                    word: "preservar",
+                    meaning: "conservar",
+                    wrongMeanings: ["usar preservativo", "camisinha"],
+                    sentences: [
+                        "Debemos preservar el medio ambiente.",
+                        "El arte antiguo debe ser preservado."
+                    ]
+                },
+                {
+                    word: "cinta",
+                    meaning: "cinto",
+                    wrongMeanings: ["cinta adesiva", "fita"],
+                    sentences: [
+                        "El pantalón necesita una cinta.",
+                        "La cinta de cuero es muy resistente."
+                    ]
+                },
+                {
+                    word: "criar",
+                    meaning: "educar / criar filhos",
+                    wrongMeanings: ["crear (inventar)", "fabricar"],
+                    sentences: [
+                        "Ellos saben criar a sus hijos con amor.",
+                        "Mi abuela me ayudó a criarme."
+                    ]
+                },
+                {
+                    word: "largo",
+                    meaning: "comprido",
+                    wrongMeanings: ["largo (amplo)", "rua"],
+                    sentences: [
+                        "Mi cabello está muy largo.",
+                        "El camino es largo y difícil."
+                    ]
+                },
+                {
+                    word: "aplicar",
+                    meaning: "aplicar (usar)",
+                    wrongMeanings: ["candidatar-se", "postular"],
+                    sentences: [
+                        "Voy a aplicar esta crema en mi piel.",
+                        "Debes aplicar más esfuerzo en tus estudios."
+                    ]
+                },
+                {
+                    word: "rato",
+                    meaning: "momento curto",
+                    wrongMeanings: ["rato (animal)", "camundongo"],
+                    sentences: [
+                        "Espérame un rato, por favor.",
+                        "Descansé un rato antes de salir."
+                    ]
+                },
+                {
+                    word: "introducir",
+                    meaning: "colocar dentro",
+                    wrongMeanings: ["apresentar", "conhecer pessoas"],
+                    sentences: [
+                        "Voy a introducir la tarjeta en el cajero.",
+                        "Debe introducir los datos en el formulario."
+                    ]
+                },
+                {
+                    word: "remover",
+                    meaning: "mexer",
+                    wrongMeanings: ["remover (tirar)", "apagar"],
+                    sentences: [
+                        "Remueve bien el café antes de beberlo.",
+                        "Debes remover la sopa para que no se queme."
+                    ]
+                },
+                {
+                    word: "vaso",
+                    meaning: "copo",
+                    wrongMeanings: ["vaso sanguíneo", "jarra"],
+                    sentences: [
+                        "Quiero un vaso de leche.",
+                        "El vaso estaba lleno de agua fría."
+                    ]
+                }
+
+
+
+            ],
+            currentLevel: 1,
+            currentWordIndex: 0,
+            score: 0,
+            correctAnswers: 0,
+            player1Score: 0,
+            player2Score: 0,
+            timer: null,
+            timeLeft: 5,
+            gameActive: false
+        };
+
+        // DOM Elements
+        const levelSelection = document.getElementById('levelSelection');
+        const gameScreens = document.getElementById('gameScreens');
+        const level1Screen = document.getElementById('level1Screen');
+        const level2Screen = document.getElementById('level2Screen');
+        const level3Screen = document.getElementById('level3Screen');
+        const level4Screen = document.getElementById('level4Screen');
+        const resultsScreen = document.getElementById('resultsScreen');
+
+        // Level buttons
+        const levelButtons = document.querySelectorAll('.level-btn');
+
+        // Level 1 elements
+        const level1Word = document.getElementById('level1Word');
+        const level1Options = document.getElementById('level1Options');
+        const level1NextBtn = document.getElementById('level1NextBtn');
+        const level1BackBtn = document.getElementById('level1BackBtn');
+        const level1Points = document.getElementById('level1Points');
+        const level1Timer = document.getElementById('level1Timer');
+
+        // Level 2 elements
+        const level2Sentence = document.getElementById('level2Sentence');
+        const level2Options = document.getElementById('level2Options');
+        const level2NextBtn = document.getElementById('level2NextBtn');
+        const level2BackBtn = document.getElementById('level2BackBtn');
+        const level2Points = document.getElementById('level2Points');
+        const level2Timer = document.getElementById('level2Timer');
+
+        // Level 3 elements
+        const level3Word = document.getElementById('level3Word');
+        const level3Options = document.getElementById('level3Options');
+        const level3StartBtn = document.getElementById('level3StartBtn');
+        const level3BackBtn = document.getElementById('level3BackBtn');
+        const level3Countdown = document.getElementById('level3Countdown');
+        const player1Points = document.getElementById('player1Points');
+        const player2Points = document.getElementById('player2Points');
+
+        // Level 4 elements
+        const level4Word = document.getElementById('level4Word');
+        const level4Points = document.getElementById('level4Points');
+        const sentenceInput = document.getElementById('sentenceInput');
+        const level4SubmitBtn = document.getElementById('level4SubmitBtn');
+        const level4SkipBtn = document.getElementById('level4SkipBtn');
+        const level4Feedback = document.getElementById('level4Feedback');
+
+        // Results elements
+        const finalScore = document.getElementById('finalScore');
+        const correctAnswers = document.getElementById('correctAnswers');
+        const resultsMessage = document.getElementById('resultsMessage');
+        const playAgainBtn = document.getElementById('playAgainBtn');
+        const backToMenuBtn = document.getElementById('backToMenuBtn');
+
+        // Modal elements
+        const howToPlayModal = document.getElementById('howToPlayModal');
+        const howToPlayBtn = document.getElementById('howToPlayBtn');
+        const closeHowToPlay = document.getElementById('closeHowToPlay');
+        const wordListModal = document.getElementById('wordListModal');
+        const wordListBtn = document.getElementById('wordListBtn');
+        const closeWordList = document.getElementById('closeWordList');
+
+        // Event Listeners
+        levelButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const level = button.getAttribute('data-level');
+                startLevel(parseInt(level));
+            });
+        });
+
+        level1NextBtn.addEventListener('click', nextLevel1Question);
+        level1BackBtn.addEventListener('click', showLevelSelection);
+        level2NextBtn.addEventListener('click', nextLevel2Question);
+        level2BackBtn.addEventListener('click', showLevelSelection);
+        level3StartBtn.addEventListener('click', startLevel3Battle);
+        level3BackBtn.addEventListener('click', showLevelSelection);
+        level4SubmitBtn.addEventListener('click', submitSentence);
+        level4SkipBtn.addEventListener('click', nextLevel4Word);
+
+        playAgainBtn.addEventListener('click', () => {
+            startLevel(gameData.currentLevel);
+        });
+
+        backToMenuBtn.addEventListener('click', showLevelSelection);
+
+        howToPlayBtn.addEventListener('click', () => howToPlayModal.classList.remove('hidden'));
+        closeHowToPlay.addEventListener('click', () => howToPlayModal.classList.add('hidden'));
+        wordListBtn.addEventListener('click', () => wordListModal.classList.remove('hidden'));
+        closeWordList.addEventListener('click', () => wordListModal.classList.add('hidden'));
+
+        // Close modals when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === howToPlayModal) {
+                howToPlayModal.classList.add('hidden');
+            }
+            if (e.target === wordListModal) {
+                wordListModal.classList.add('hidden');
+            }
+        });
+
+        // Game Functions
+        function startLevel(level) {
+            gameData.currentLevel = level;
+            gameData.currentWordIndex = 0;
+            gameData.score = 0;
+            gameData.correctAnswers = 0;
+
+            // Shuffle the words array for this game session
+            shuffleArray(gameData.words);
+
+            // Hide level selection and show game screens
+            levelSelection.classList.add('hidden');
+            gameScreens.classList.remove('hidden');
+            resultsScreen.classList.add('hidden');
+
+            // Hide all game screens
+            level1Screen.classList.add('hidden');
+            level2Screen.classList.add('hidden');
+            level3Screen.classList.add('hidden');
+            level4Screen.classList.add('hidden');
+
+            // Update points display
+            level1Points.textContent = '0';
+            level2Points.textContent = '0';
+            level4Points.textContent = '0';
+            player1Points.textContent = '0';
+            player2Points.textContent = '0';
+
+            // Show the selected level screen
+            switch (level) {
+                case 1:
+                    level1Screen.classList.remove('hidden');
+                    loadLevel1Question();
+                    break;
+                case 2:
+                    level2Screen.classList.remove('hidden');
+                    loadLevel2Question();
+                    break;
+                case 3:
+                    level3Screen.classList.remove('hidden');
+                    level3Word.classList.remove('pulse-animation');
+                    break;
+                case 4:
+                    level4Screen.classList.remove('hidden');
+                    loadLevel4Word();
+                    break;
+            }
+        }
+
+        function showLevelSelection() {
+            gameScreens.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            levelSelection.classList.remove('hidden');
+
+            // Clear any active timers
+            if (gameData.timer) {
+                clearInterval(gameData.timer);
+                gameData.timer = null;
+            }
+
+            // Shuffle words for next play
+            shuffleArray(gameData.words);
+        }
+
+        // Level 1 Functions
+        function loadLevel1Question() {
+            if (gameData.currentWordIndex >= gameData.words.length) {
+                showResults();
+                return;
+            }
+
+            const wordData = gameData.words[gameData.currentWordIndex];
+            level1Word.textContent = wordData.word;
+
+            // Create options array (correct + wrong meanings)
+            const options = [wordData.meaning, ...wordData.wrongMeanings];
+
+            // Shuffle options
+            shuffleArray(options);
+
+            // Clear previous options
+            level1Options.innerHTML = '';
+
+            // Create option buttons
+            options.forEach((option, index) => {
+                const optionBtn = document.createElement('button');
+                optionBtn.className = 'bg-white hover:bg-gray-100 border-2 border-gray-200 rounded-lg p-4 text-left transition-all';
+                optionBtn.innerHTML = `<span class="font-bold mr-2">${String.fromCharCode(97 + index)})</span> ${option}`;
+                optionBtn.dataset.meaning = option;
+
+                optionBtn.addEventListener('click', (e) => {
+                    if (gameData.gameActive) {
+                        checkLevel1Answer(e.target);
+                    }
+                });
+
+                level1Options.appendChild(optionBtn);
+            });
+
+            // Start timer
+            startLevel1Timer();
+        }
+
+        function startLevel1Timer() {
+            gameData.timeLeft = 5;
+            level1Timer.style.width = '100%';
+            gameData.gameActive = true;
+
+            if (gameData.timer) {
+                clearInterval(gameData.timer);
+            }
+
+            gameData.timer = setInterval(() => {
+                gameData.timeLeft -= 0.1;
+                level1Timer.style.width = `${(gameData.timeLeft / 5) * 100}%`;
+
+                if (gameData.timeLeft <= 0) {
+                    clearInterval(gameData.timer);
+                    gameData.gameActive = false;
+
+                    // Mark all options as wrong (time's up)
+                    const options = level1Options.querySelectorAll('button');
+                    options.forEach(option => {
+                        option.disabled = true;
+                        option.classList.add('opacity-50');
+                    });
+
+                    // Show correct answer
+                    const correctOption = Array.from(options).find(opt =>
+                        opt.dataset.meaning === gameData.words[gameData.currentWordIndex].meaning
+                    );
+                    if (correctOption) {
+                        correctOption.classList.remove('bg-white', 'border-gray-200');
+                        correctOption.classList.add('bg-green-100', 'border-green-300');
+                    }
+
+                    level1NextBtn.classList.remove('hidden');
+                }
+            }, 100);
+        }
+
+        function checkLevel1Answer(selectedOption) {
+            clearInterval(gameData.timer);
+            gameData.gameActive = false;
+
+            const options = level1Options.querySelectorAll('button');
+            options.forEach(option => {
+                option.disabled = true;
+                option.classList.add('opacity-50');
+
+                if (option === selectedOption) {
+                    option.classList.add('option-selected');
+                }
+            });
+
+            const isCorrect = selectedOption.dataset.meaning === gameData.words[gameData.currentWordIndex].meaning;
+
+            if (isCorrect) {
+                selectedOption.classList.remove('bg-white', 'border-gray-200');
+                selectedOption.classList.add('bg-green-100', 'border-green-300');
+
+                // Calculate points based on time left
+                const pointsEarned = Math.floor(gameData.timeLeft * 10);
+                gameData.score += pointsEarned;
+                gameData.correctAnswers++;
+                level1Points.textContent = gameData.score;
+
+                // Show points earned
+                const pointsPopup = document.createElement('div');
+                pointsPopup.className = 'absolute bg-green-500 text-white px-3 py-1 rounded-full text-sm font-bold';
+                pointsPopup.textContent = `+${pointsEarned}`;
+                pointsPopup.style.top = `${selectedOption.offsetTop - 30}px`;
+                pointsPopup.style.left = `${selectedOption.offsetLeft + selectedOption.offsetWidth / 2 - 20}px`;
+                pointsPopup.style.animation = 'fadeUp 1s forwards';
+
+                selectedOption.parentNode.appendChild(pointsPopup);
+                setTimeout(() => pointsPopup.remove(), 1000);
+            } else {
+                selectedOption.classList.remove('bg-white', 'border-gray-200');
+                selectedOption.classList.add('bg-red-100', 'border-red-300', 'shake');
+
+                // Show correct answer
+                const correctOption = Array.from(options).find(opt =>
+                    opt.dataset.meaning === gameData.words[gameData.currentWordIndex].meaning
+                );
+                if (correctOption) {
+                    correctOption.classList.remove('bg-white', 'border-gray-200');
+                    correctOption.classList.add('bg-green-100', 'border-green-300');
+                }
+
+                // Deduct points
+                const pointsLost = 10;
+                gameData.score = Math.max(0, gameData.score - pointsLost);
+                level1Points.textContent = gameData.score;
+            }
+
+            level1NextBtn.classList.remove('hidden');
+        }
+
+        function nextLevel1Question() {
+            gameData.currentWordIndex++;
+            level1NextBtn.classList.add('hidden');
+            loadLevel1Question();
+        }
+
+        // Level 2 Functions
+        function loadLevel2Question() {
+            if (gameData.currentWordIndex >= gameData.words.length) {
+                showResults();
+                return;
+            }
+
+            const wordData = gameData.words[gameData.currentWordIndex];
+            const sentence = wordData.sentences[Math.floor(Math.random() * wordData.sentences.length)];
+
+            // Highlight the word in the sentence
+            const highlightedSentence = sentence.replace(
+                new RegExp(wordData.word, 'gi'),
+                match => `<span class="font-bold text-purple-600">${match}</span>`
+            );
+
+            level2Sentence.innerHTML = highlightedSentence;
+
+            // Create options array (correct + wrong meanings)
+            const options = [wordData.meaning, ...wordData.wrongMeanings];
+
+            // Shuffle options
+            shuffleArray(options);
+
+            // Clear previous options
+            level2Options.innerHTML = '';
+
+            // Create option buttons
+            options.forEach((option, index) => {
+                const optionBtn = document.createElement('button');
+                optionBtn.className = 'bg-white hover:bg-gray-100 border-2 border-gray-200 rounded-lg p-4 text-left transition-all';
+                optionBtn.innerHTML = `<span class="font-bold mr-2">${String.fromCharCode(97 + index)})</span> ${option}`;
+                optionBtn.dataset.meaning = option;
+
+                optionBtn.addEventListener('click', (e) => {
+                    if (gameData.gameActive) {
+                        checkLevel2Answer(e.target);
+                    }
+                });
+
+                level2Options.appendChild(optionBtn);
+            });
+
+            // Start timer
+            startLevel2Timer();
+        }
+
+        function startLevel2Timer() {
+            gameData.timeLeft = 8; // Give more time for reading the sentence
+            level2Timer.style.width = '100%';
+            gameData.gameActive = true;
+
+            if (gameData.timer) {
+                clearInterval(gameData.timer);
+            }
+
+            gameData.timer = setInterval(() => {
+                gameData.timeLeft -= 0.1;
+                level2Timer.style.width = `${(gameData.timeLeft / 8) * 100}%`;
+
+                if (gameData.timeLeft <= 0) {
+                    clearInterval(gameData.timer);
+                    gameData.gameActive = false;
+
+                    // Mark all options as wrong (time's up)
+                    const options = level2Options.querySelectorAll('button');
+                    options.forEach(option => {
+                        option.disabled = true;
+                        option.classList.add('opacity-50');
+                    });
+
+                    // Show correct answer
+                    const correctOption = Array.from(options).find(opt =>
+                        opt.dataset.meaning === gameData.words[gameData.currentWordIndex].meaning
+                    );
+                    if (correctOption) {
+                        correctOption.classList.remove('bg-white', 'border-gray-200');
+                        correctOption.classList.add('bg-green-100', 'border-green-300');
+                    }
+
+                    level2NextBtn.classList.remove('hidden');
+                }
+            }, 100);
+        }
+
+        function checkLevel2Answer(selectedOption) {
+            clearInterval(gameData.timer);
+            gameData.gameActive = false;
+
+            const options = level2Options.querySelectorAll('button');
+            options.forEach(option => {
+                option.disabled = true;
+                option.classList.add('opacity-50');
+
+                if (option === selectedOption) {
+                    option.classList.add('option-selected');
+                }
+            });
+
+            const isCorrect = selectedOption.dataset.meaning === gameData.words[gameData.currentWordIndex].meaning;
+
+            if (isCorrect) {
+                selectedOption.classList.remove('bg-white', 'border-gray-200');
+                selectedOption.classList.add('bg-green-100', 'border-green-300');
+
+                // Calculate points based on time left
+                const pointsEarned = Math.floor(gameData.timeLeft * 10);
+                gameData.score += pointsEarned;
+                gameData.correctAnswers++;
+                level2Points.textContent = gameData.score;
+
+                // Show points earned
+                const pointsPopup = document.createElement('div');
+                pointsPopup.className = 'absolute bg-green-500 text-white px-3 py-1 rounded-full text-sm font-bold';
+                pointsPopup.textContent = `+${pointsEarned}`;
+                pointsPopup.style.top = `${selectedOption.offsetTop - 30}px`;
+                pointsPopup.style.left = `${selectedOption.offsetLeft + selectedOption.offsetWidth / 2 - 20}px`;
+                pointsPopup.style.animation = 'fadeUp 1s forwards';
+
+                selectedOption.parentNode.appendChild(pointsPopup);
+                setTimeout(() => pointsPopup.remove(), 1000);
+            } else {
+                selectedOption.classList.remove('bg-white', 'border-gray-200');
+                selectedOption.classList.add('bg-red-100', 'border-red-300', 'shake');
+
+                // Show correct answer
+                const correctOption = Array.from(options).find(opt =>
+                    opt.dataset.meaning === gameData.words[gameData.currentWordIndex].meaning
+                );
+                if (correctOption) {
+                    correctOption.classList.remove('bg-white', 'border-gray-200');
+                    correctOption.classList.add('bg-green-100', 'border-green-300');
+                }
+
+                // Deduct points
+                const pointsLost = 10;
+                gameData.score = Math.max(0, gameData.score - pointsLost);
+                level2Points.textContent = gameData.score;
+            }
+
+            level2NextBtn.classList.remove('hidden');
+        }
+
+        function nextLevel2Question() {
+            gameData.currentWordIndex++;
+            level2NextBtn.classList.add('hidden');
+            loadLevel2Question();
+        }
+
+        // Level 3 Functions
+        function startLevel3Battle() {
+            level3StartBtn.disabled = true;
+            level3Word.classList.remove('pulse-animation');
+            level3Countdown.classList.remove('hidden');
+
+            let count = 3;
+            level3Countdown.textContent = count;
+
+            const countdownInterval = setInterval(() => {
+                count--;
+                level3Countdown.textContent = count;
+
+                if (count <= 0) {
+                    clearInterval(countdownInterval);
+                    level3Countdown.classList.add('hidden');
+                    loadLevel3Question();
+                }
+            }, 1000);
+        }
+
+        function loadLevel3Question() {
+            if (gameData.currentWordIndex >= gameData.words.length) {
+                shuffleArray(gameData.words); // Reshuffle and start again
+                gameData.currentWordIndex = 0;
+            }
+
+            const wordData = gameData.words[gameData.currentWordIndex];
+            level3Word.textContent = wordData.word;
+            level3Word.classList.add('pulse-animation');
+
+            // Create options array (correct + wrong meanings)
+            const options = [wordData.meaning, ...wordData.wrongMeanings];
+
+            // Shuffle options
+            shuffleArray(options);
+
+            // Clear previous options
+            level3Options.innerHTML = '';
+
+            // Create option buttons
+            options.forEach((option, index) => {
+                const optionBtn = document.createElement('button');
+                optionBtn.className = 'bg-white hover:bg-gray-100 border-2 border-gray-200 rounded-lg p-4 text-center transition-all';
+                optionBtn.innerHTML = `${option}`;
+                optionBtn.dataset.meaning = option;
+                optionBtn.dataset.player = index % 2 === 0 ? '1' : '2'; // Alternate options for each player
+
+                optionBtn.addEventListener('click', (e) => {
+                    checkLevel3Answer(e.target);
+                });
+
+                level3Options.appendChild(optionBtn);
+            });
+
+            gameData.gameActive = true;
+            level3StartBtn.disabled = false;
+            level3StartBtn.textContent = 'Próxima palavra';
+        }
+
+        function checkLevel3Answer(selectedOption) {
+            if (!gameData.gameActive) return;
+
+            gameData.gameActive = false;
+
+            const isCorrect = selectedOption.dataset.meaning === gameData.words[gameData.currentWordIndex].meaning;
+            const player = selectedOption.dataset.player;
+
+            if (isCorrect) {
+                selectedOption.classList.remove('bg-white', 'border-gray-200');
+                selectedOption.classList.add('bg-green-100', 'border-green-300');
+
+                // Add points to the player
+                if (player === '1') {
+                    gameData.player1Score += 20;
+                    player1Points.textContent = gameData.player1Score;
+
+                    // Show points earned
+                    const pointsPopup = document.createElement('div');
+                    pointsPopup.className = 'absolute bg-green-500 text-white px-3 py-1 rounded-full text-sm font-bold';
+                    pointsPopup.textContent = '+20';
+                    pointsPopup.style.top = `${selectedOption.offsetTop - 30}px`;
+                    pointsPopup.style.left = `${selectedOption.offsetLeft + selectedOption.offsetWidth / 2 - 20}px`;
+                    pointsPopup.style.animation = 'fadeUp 1s forwards';
+
+                    selectedOption.parentNode.appendChild(pointsPopup);
+                    setTimeout(() => pointsPopup.remove(), 1000);
+                } else {
+                    gameData.player2Score += 20;
+                    player2Points.textContent = gameData.player2Score;
+
+                    // Show points earned
+                    const pointsPopup = document.createElement('div');
+                    pointsPopup.className = 'absolute bg-green-500 text-white px-3 py-1 rounded-full text-sm font-bold';
+                    pointsPopup.textContent = '+20';
+                    pointsPopup.style.top = `${selectedOption.offsetTop - 30}px`;
+                    pointsPopup.style.left = `${selectedOption.offsetLeft + selectedOption.offsetWidth / 2 - 20}px`;
+                    pointsPopup.style.animation = 'fadeUp 1s forwards';
+
+                    selectedOption.parentNode.appendChild(pointsPopup);
+                    setTimeout(() => pointsPopup.remove(), 1000);
+                }
+            } else {
+                selectedOption.classList.remove('bg-white', 'border-gray-200');
+                selectedOption.classList.add('bg-red-100', 'border-red-300', 'shake');
+
+                // Deduct points from the player
+                if (player === '1') {
+                    gameData.player1Score = Math.max(0, gameData.player1Score - 10);
+                    player1Points.textContent = gameData.player1Score;
+                } else {
+                    gameData.player2Score = Math.max(0, gameData.player2Score - 10);
+                    player2Points.textContent = gameData.player2Score;
+                }
+
+                // Show correct answer
+                const options = level3Options.querySelectorAll('button');
+                const correctOption = Array.from(options).find(opt =>
+                    opt.dataset.meaning === gameData.words[gameData.currentWordIndex].meaning
+                );
+                if (correctOption) {
+                    correctOption.classList.remove('bg-white', 'border-gray-200');
+                    correctOption.classList.add('bg-green-100', 'border-green-300');
+                }
+            }
+
+            // Move to next word after a delay
+            setTimeout(() => {
+                gameData.currentWordIndex++;
+                loadLevel3Question();
+            }, 1500);
+        }
+
+        // Level 4 Functions
+        function loadLevel4Word() {
+            if (gameData.currentWordIndex >= gameData.words.length) {
+                shuffleArray(gameData.words); // Reshuffle and start again
+                gameData.currentWordIndex = 0;
+            }
+
+            const wordData = gameData.words[gameData.currentWordIndex];
+            level4Word.textContent = wordData.word;
+            sentenceInput.value = '';
+            level4Feedback.classList.add('hidden');
+        }
+
+        function submitSentence() {
+            const sentence = sentenceInput.value.trim();
+            const wordData = gameData.words[gameData.currentWordIndex];
+
+            if (!sentence) {
+                level4Feedback.textContent = 'Por favor, escribe una frase.';
+                level4Feedback.className = 'mt-4 p-4 rounded-lg bg-red-100 text-red-800';
+                level4Feedback.classList.remove('hidden');
+                return;
+            }
+
+            // Simple validation - check if the word is in the sentence
+            if (!sentence.toLowerCase().includes(wordData.word.toLowerCase())) {
+                level4Feedback.textContent = `La frase debe contener la palabra "${wordData.word}".`;
+                level4Feedback.className = 'mt-4 p-4 rounded-lg bg-red-100 text-red-800';
+                level4Feedback.classList.remove('hidden');
+                return;
+            }
+
+            // Award points (simple version - in a real app you might have more complex validation)
+            const pointsEarned = 30;
+            gameData.score += pointsEarned;
+            gameData.correctAnswers++;
+            level4Points.textContent = gameData.score;
+
+            level4Feedback.textContent = '¡Buena frase! Has ganado 30 puntos.';
+            level4Feedback.className = 'mt-4 p-4 rounded-lg bg-green-100 text-green-800';
+            level4Feedback.classList.remove('hidden');
+
+            // Move to next word after a delay
+            setTimeout(() => {
+                gameData.currentWordIndex++;
+                loadLevel4Word();
+            }, 2000);
+        }
+
+        function nextLevel4Word() {
+            gameData.currentWordIndex++;
+            loadLevel4Word();
+        }
+
+        // Common Functions
+        function showResults() {
+            gameScreens.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+
+            finalScore.textContent = gameData.score;
+            correctAnswers.textContent = `${gameData.correctAnswers}/${gameData.words.length}`;
+
+            // Custom message based on performance
+            const percentage = (gameData.correctAnswers / gameData.words.length) * 100;
+            if (percentage >= 80) {
+                resultsMessage.textContent = '¡Excelente trabajo! Eres un experto en palabras heterosemánticas.';
+            } else if (percentage >= 50) {
+                resultsMessage.textContent = '¡Buen trabajo! Sigue practicando para mejorar.';
+            } else {
+                resultsMessage.textContent = '¡Sigue intentándolo! La práctica hace al maestro.';
+            }
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Initialize
+        showLevelSelection();
+    </script>
+</body>
+
+</html>
